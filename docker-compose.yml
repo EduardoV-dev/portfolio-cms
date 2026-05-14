@@ -1,0 +1,45 @@
+services:
+  headless-cms:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: portfolio
+      DATABASE_USERNAME: portfolio
+      DATABASE_PASSWORD: portfolio
+      DATABASE_CLIENT: postgres
+      DATABASE_SSL: "false"
+    ports:
+      - "1337:1337"
+    volumes:
+      - ./:/app
+      - headless-cms_node_modules:/app/node_modules
+      - headless-cms_dist:/app/dist
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  headless-cms_node_modules:
+  headless-cms_dist:
+  postgres_data:
